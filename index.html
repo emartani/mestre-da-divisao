@@ -120,6 +120,17 @@
     }
   </style>
 </head>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-S7378YZRJ6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-S7378YZRJ6');
+</script>
+
 <body>
   <div class="game-container">
     <h1>Mestre da Divisão</h1>
@@ -155,6 +166,11 @@
     <button class="btn" id="check-btn">Verificar</button>
     <button class="btn btn-new" id="next-btn">Próxima Conta</button>
   </div>
+
+  <!-- Sons -->
+  <audio id="audio-acerto" src="sounds/acerto.mp3"></audio>
+  <audio id="audio-erro" src="sounds/erro.mp3"></audio>
+  <audio id="audio-final" src="sounds/celebration.mp3"></audio>
 
   <script>
     let rodada = 0;
@@ -204,15 +220,10 @@
 
       const produtoCorreto = quociente * divisor;
 
-      // Produto
       document.getElementById("input-product").className =
         produto === produtoCorreto ? "certo" : "errado";
-
-      // Quociente
       document.getElementById("input-quotient").className =
         quocienteUser === quociente ? "certo" : "errado";
-
-      // Resto
       document.getElementById("input-remainder").className =
         restoUser === resto ? "certo" : "errado";
 
@@ -224,17 +235,19 @@
         acertos++;
         document.getElementById("feedback").textContent = "🎉 Muito bem!";
         document.getElementById("feedback").className = "correct";
+        tocarAcerto();
       } else {
         document.getElementById("feedback").textContent =
           `❌ ${dividendo} ÷ ${divisor} = ${quociente}`;
         document.getElementById("feedback").className = "wrong";
+        tocarErro();
       }
 
       document.getElementById("check-btn").disabled = true;
       document.getElementById("next-btn").style.display = "inline-block";
       atualizarPlacar();
 
-      if (rodada >= 10) finalizarJogo();
+            if (rodada >= 10) finalizarJogo();
     }
 
     function proximaRodada() {
@@ -249,11 +262,27 @@
 
     function finalizarJogo() {
       document.getElementById("feedback").innerHTML =
-        `<div class="final-message">Fim do jogo!
-           <span>Acertos: ${acertos}</span>
+        `<div class="final-message">
+           🎊 Parabéns! Você terminou todas as rodadas!
+           <span>Acertos: ${acertos} de 10</span>
          </div>`;
       document.getElementById("check-btn").disabled = true;
       document.getElementById("next-btn").style.display = "none";
+      tocarFinal();
+    }
+
+    // Sons
+    function tocarAcerto() {
+      const a = document.getElementById("audio-acerto");
+      if (a) { a.currentTime = 0; a.play().catch(()=>{}); }
+    }
+    function tocarErro() {
+      const a = document.getElementById("audio-erro");
+      if (a) { a.currentTime = 0; a.play().catch(()=>{}); }
+    }
+    function tocarFinal() {
+      const a = document.getElementById("audio-final");
+      if (a) { a.currentTime = 0; a.play().catch(()=>{}); }
     }
 
     // Eventos

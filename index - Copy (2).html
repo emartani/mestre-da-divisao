@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mestre da Divisão</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', 'Arial', sans-serif;
+      background-color: #f0f8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    h1 { color: #2c3e50; margin-bottom: 10px; }
+    .game-container {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .header-info {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      margin-bottom: 20px;
+      font-size: 20px;
+      color: #2c3e50;
+    }
+    .division-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      font-size: 40px;
+      font-weight: bold;
+      color: #333;
+      width: 300px;
+      margin: 0 auto;
+    }
+    .dividend {
+      text-align: right;
+      padding-right: 14px;
+      position: relative;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .divisor-container {
+      border-left: 4px solid #333;
+      border-bottom: 4px solid #333;
+      padding-left: 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      height: 50px;
+    }
+    input {
+      width: 60px;
+      height: 50px;
+      font-size: 30px;
+      text-align: center;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+      margin-top: 5px;
+      font-family: inherit;
+      color: #333;
+    }
+    input:focus { border-color: #3498db; outline: none; }
+
+    /* 🎨 Cores divertidas */
+    .neutro {
+      background-color: #ADD8E6; /* azul clarinho */
+      border-color: #1E90FF;
+      color: #000066;
+    }
+    .certo {
+      background-color: #7CFC00; /* verde limão */
+      border-color: #32CD32;
+      color: #003300;
+    }
+    .errado {
+      background-color: #FF69B4; /* rosa chiclete */
+      border-color: #FF1493;
+      color: #330033;
+    }
+
+    .btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-new { background-color: #3498db; display: none; }
+    .btn:disabled { background-color: #ccc; cursor: not-allowed; }
+
+    #feedback {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      min-height: 30px;
+    }
+    .final-message {
+      font-size: 28px;
+      color: #e74c3c;
+    }
+    .final-message span {
+      display: block;
+      margin-top: 10px;
+      font-size: 36px;
+      color: #27ae60;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Mestre da Divisão</h1>
+    <p>Preencha os campos para resolver a conta:</p>
+
+    <div class="header-info">
+      <div id="score-display">Acertos: 0</div>
+      <div id="round-display">Rodada: 0/10</div>
+    </div>
+
+    <div id="division-area">
+      <div class="division-grid">
+        <div class="dividend">
+          <span id="dividend-display">00</span>
+        </div>
+        <div class="divisor-container">
+          <div id="divisor-display">0</div>
+        </div>
+
+        <div class="product-area">
+          <input type="number" id="input-product" placeholder="?" class="neutro">
+        </div>
+        <div class="quotient-area">
+          <input type="number" id="input-quotient" placeholder="?" class="neutro">
+        </div>
+        <div class="remainder-area">
+          <input type="number" id="input-remainder" placeholder="?" class="neutro">
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback"></div>
+    <button class="btn" id="check-btn">Verificar</button>
+    <button class="btn btn-new" id="next-btn">Próxima Conta</button>
+  </div>
+
+  <script>
+    let rodada = 0;
+    let acertos = 0;
+    let dividendo = 0;
+    let divisor = 0;
+    let quociente = 0;
+    let resto = 0;
+
+    function atualizarPlacar() {
+      document.getElementById("score-display").textContent = `Acertos: ${acertos}`;
+      document.getElementById("round-display").textContent = `Rodada: ${rodada}/10`;
+    }
+
+    function gerarNovaConta() {
+      divisor = Math.floor(Math.random() * 4) + 2; // 2 a 5
+      quociente = Math.floor(Math.random() * 9) + 1; // 1 a 9
+      resto = 0; // sempre divisão exata
+      dividendo = quociente * divisor;
+
+      document.getElementById("dividend-display").textContent = dividendo;
+      document.getElementById("divisor-display").textContent = divisor;
+
+      ["input-product","input-quotient","input-remainder"].forEach(id => {
+        const campo = document.getElementById(id);
+        campo.value = "";
+        campo.className = "neutro"; // reset para azul clarinho
+      });
+
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "";
+      document.getElementById("next-btn").style.display = "none";
+      document.getElementById("check-btn").disabled = false;
+    }
+
+    function iniciarJogo() {
+      rodada = 1;
+      acertos = 0;
+      gerarNovaConta();
+      atualizarPlacar();
+    }
+
+    function verificarResposta() {
+      const produto = Number(document.getElementById("input-product").value);
+      const quocienteUser = Number(document.getElementById("input-quotient").value);
+      const restoUser = Number(document.getElementById("input-remainder").value);
+
+      const produtoCorreto = quociente * divisor;
+
+      // Produto
+      document.getElementById("input-product").className =
+        produto === produtoCorreto ? "certo" : "errado";
+
+      // Quociente
+      document.getElementById("input-quotient").className =
+        quocienteUser === quociente ? "certo" : "errado";
+
+      // Resto
+      document.getElementById("input-remainder").className =
+        restoUser === resto ? "certo" : "errado";
+
+      if (
+        produto === produtoCorreto &&
+        quocienteUser === quociente &&
+        restoUser === resto
+      ) {
+        acertos++;
+        document.getElementById("feedback").textContent = "🎉 Muito bem!";
+        document.getElementById("feedback").className = "correct";
+      } else {
+        document.getElementById("feedback").textContent =
+          `❌ ${dividendo} ÷ ${divisor} = ${quociente}`;
+        document.getElementById("feedback").className = "wrong";
+      }
+
+      document.getElementById("check-btn").disabled = true;
+      document.getElementById("next-btn").style.display = "inline-block";
+      atualizarPlacar();
+
+      if (rodada >= 10) finalizarJogo();
+    }
+
+    function proximaRodada() {
+      if (rodada < 10) {
+        rodada++;
+        gerarNovaConta();
+        atualizarPlacar();
+      } else {
+        finalizarJogo();
+      }
+    }
+
+    function finalizarJogo() {
+      document.getElementById("feedback").innerHTML =
+        `<div class="final-message">Fim do jogo!
+           <span>Acertos: ${acertos}</span>
+         </div>`;
+      document.getElementById("check-btn").disabled = true;
+      document.getElementById("next-btn").style.display = "none";
+    }
+
+    // Eventos
+    document.getElementById("check-btn").addEventListener("click", verificarResposta);
+    document.getElementById("next-btn").addEventListener("click", proximaRodada);
+
+    // Inicia ao carregar
+    window.addEventListener("load", iniciarJogo);
+  </script>
+</body>
+</html>
